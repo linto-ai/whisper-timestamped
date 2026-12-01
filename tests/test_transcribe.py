@@ -20,6 +20,47 @@ SKIP_LONG_TEST_IF_CPU = True
 CMD_OPTIONS = []
 
 
+class TestMinWordDuration(unittest.TestCase):
+    def test_minimum_applies_to_both_timestamp_sources(self):
+        from importlib import import_module
+        from types import SimpleNamespace
+        from unittest.mock import patch
+
+        transcribe = import_module("whisper_timestamped.transcribe")
+        model = SimpleNamespace(dims=SimpleNamespace(n_audio_ctx=1500))
+        for trust, minimum, expected in [
+            (True, 0.08, 0.08),
+            (False, 0.08, 0.08),
+            (False, 0, 0.01),
+        ]:
+            with self.subTest(
+                trust_whisper_timestamps=trust, min_word_duration=minimum
+            ):
+                transcript = {
+                    "language": "en",
+                    "text": "Test",
+                    "segments": [{"text": "Test", "start": 0.0, "end": 2.0}],
+                }
+                words = [{"text": "Test", "start": 1.0, "end": 1.01, "idx_segment": 0}]
+                with patch.object(
+                    transcribe,
+                    "_transcribe_timestamped_efficient",
+                    return_value=(transcript, words),
+                ):
+                    result = transcribe.transcribe_timestamped(
+                        model,
+                        "test.wav",
+                        fp16=False,
+                        seed=None,
+                        word_alignment_most_top_layers=1,
+                        trust_whisper_timestamps=trust,
+                        min_word_duration=minimum,
+                    )
+
+                word = result["segments"][0]["words"][0]
+                self.assertAlmostEqual(word["end"] - word["start"], expected)
+
+
 class TestHelper(unittest.TestCase):
 
     def skipLongTests(self):

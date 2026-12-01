@@ -339,7 +339,7 @@ def transcribe_timestamped(
         transcription, words = remove_last_null_duration_words(transcription, words, recompute_text=True)
 
     # Refine word positions
-    ensure_increasing_positions(words, min_duration=min_word_duration if trust_whisper_timestamps else 0)
+    ensure_increasing_positions(words, min_duration=min_word_duration)
     
     # Combine words and segments
     whisper_segments = transcription["segments"]
