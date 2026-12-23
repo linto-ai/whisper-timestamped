@@ -28,6 +28,17 @@ def _word(text, start, end):
 
 
 class SplitLongSegmentsTest(unittest.TestCase):
+    def test_tail_after_punctuation_still_respects_max_length(self):
+        for words, limit, use_space in [
+            (["A.", "abc", "def"], 6, True),
+            (["好。", "今天见", "明天见"], 5, False),
+        ]:
+            with self.subTest(words=words):
+                timed = [_word(word, i, i + 1) for i, word in enumerate(words)]
+                text = (" " if use_space else "").join(words)
+                got = split_long_segments([_segment(timed, text)], limit, use_space)
+                self.assertEqual(got, timed)
+
     def test_no_space_keeps_the_character_after_punctuation(self):
         segment = _segment([
             _word("ab.", 0.0, 1.0),

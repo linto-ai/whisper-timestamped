@@ -34,7 +34,8 @@ def split_long_segments(segments, max_length, use_space = True):
                     current_text += " "
                 current_text += word
 
-                if len(current_text) > max_length and len(current_text_before):
+                # A cut at punctuation can leave a tail that still needs a word break.
+                while len(current_text) > max_length and current_text_before:
                     start = current_start
                     if current_best_idx is not None:
                         text = current_text[:current_best_idx]
@@ -43,11 +44,13 @@ def split_long_segments(segments, max_length, use_space = True):
                         # Without spaces, the next character is the next word.
                         skip = 1 if use_space else 0
                         current_text = current_text[current_best_idx + skip:]
+                        current_text_before = current_text_before[current_best_idx + skip:]
                         current_start = current_best_next_start
                     else:
                         text = current_text_before
                         end = meta_words[i-1]["end"]
                         current_text = word
+                        current_text_before = ""
                         current_start = meta["start"]
 
                     current_best_idx = None
