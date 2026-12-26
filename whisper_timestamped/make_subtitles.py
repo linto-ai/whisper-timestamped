@@ -5,6 +5,20 @@ import string
 
 _punctuation = "".join(c for c in string.punctuation if c not in ["-", "'"]) + "。，！？：”、…"
 
+# Languages written without spaces between words.
+# Transcripts hold the language as it was given: a code ("ja") or a name ("Japanese").
+_languages_without_space = [
+    "zh", "chinese", "mandarin",
+    "yue", "cantonese",
+    "ja", "japanese",
+    "th", "thai",
+    "lo", "lao",
+    "my", "myanmar", "burmese",
+]
+
+def should_use_space(language):
+    return language.lower() not in _languages_without_space
+
 def split_long_segments(segments, max_length, use_space = True):
     new_segments = []
     for segment in segments:
@@ -143,8 +157,7 @@ def cli():
             transcript = json.load(f)
         segments = transcript["segments"]
         if args.max_length:
-            language = transcript["language"]
-            use_space = language not in ["zh", "ja", "th", "lo", "my"]
+            use_space = should_use_space(transcript["language"])
             segments = split_long_segments(segments, args.max_length, use_space=use_space)
         for output in outputs:
             if output.endswith(".srt"):
