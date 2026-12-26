@@ -59,6 +59,8 @@ An alternative approach that does not require an additional model is to look at 
 
 ## Installation
 
+To test word-level timestamps and per-word confidence scores on a short audio clip without installing Python, PyTorch, `ffmpeg`, or VAD dependencies locally, you can [run whisper-timestamped in the browser](https://socialistic.ai/en/skill/whisper-timestamped-78eb02?utm_source=github&utm_medium=readme&utm_campaign=20261209-audio-transcription&utm_content=hyperlink) and download the JSON, SRT, VTT, or CSV outputs (CPU-only and without speaker diarization; for long recordings or GPU runs, install locally below).
+
 ### First installation
 
 Requirements:
